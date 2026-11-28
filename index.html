@@ -128,7 +128,6 @@
   .btn:hover { background: var(--paper-deep); }
   .btn-celadon { background: var(--celadon); color: #fff; border-color: var(--celadon); }
   .btn-celadon:hover { background: #2b4946; }
-  .btn-seal { background: var(--seal); color: #fff; border-color: var(--seal); }
   .btn-sm { padding: 7px 12px; font-size: 0.84em; border-radius: 8px; }
 
   .quick-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
@@ -164,8 +163,8 @@
     padding: 14px; cursor: pointer; border-bottom: 1px solid var(--border); overflow: hidden;
   }
   .specimen-frame.rubbing { background: #191816; }
-  .specimen-frame img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 2; mix-blend-mode: multiply; }
-  .specimen-frame.rubbing img { mix-blend-mode: normal; filter: invert(1) contrast(1.25); }
+  .specimen-frame img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 2; }
+  .specimen-frame.rubbing img { filter: invert(1) contrast(1.25); }
   .grid-layer { position: absolute; inset: 10%; pointer-events: none; z-index: 3; }
 
   .fav-btn {
@@ -211,8 +210,8 @@
   }
   .practice-canvas-box.rubbing { background: #191816; border-color: #3f3b34; }
   #practiceRefLayer { position: absolute; inset: 8%; display: grid; place-items: center; pointer-events: none; z-index: 1; }
-  #practiceRefLayer img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-  .practice-canvas-box.rubbing #practiceRefLayer img { mix-blend-mode: normal; filter: invert(1) contrast(1.25); }
+  #practiceRefLayer img { width: 100%; height: 100%; object-fit: contain; }
+  .practice-canvas-box.rubbing #practiceRefLayer img { filter: invert(1) contrast(1.25); }
   #practiceGridLayer { position: absolute; inset: 6%; pointer-events: none; z-index: 2; }
   #traceCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; cursor: crosshair; }
 
@@ -230,10 +229,14 @@
     padding: 4px; display: grid; place-items: center; position: relative; cursor: pointer; overflow: hidden;
   }
   .jizi-item:hover { border-color: var(--seal); }
-  .jizi-item img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  .jizi-item img { width: 100%; height: 100%; object-fit: contain; }
   .jizi-item span.jizi-tag { position: absolute; bottom: 2px; right: 3px; font-size: 10px; color: var(--ink-faint); background: rgba(253,250,243,0.9); padding: 0 3px; border-radius: 3px; }
 
-  .empty-card { background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius); padding: 48px 24px; text-align: center; color: var(--ink-soft); }
+  .empty-card { background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius); padding: 36px 24px; text-align: center; color: var(--ink-soft); }
+  .diag-box {
+    margin-top: 14px; text-align: left; background: var(--paper); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; font-family: monospace; font-size: 12px; word-break: break-all; max-height: 160px; overflow: auto;
+  }
   .load-more-wrap { text-align: center; margin-top: 22px; }
 
   .toast {
@@ -305,7 +308,7 @@
       <div class="filter-strip">
         <div class="filter-items">
           <select id="masterSelect" class="clean-select">
-            <option value="all">全部十九位名家</option>
+            <option value="all">全部名家</option>
           </select>
           <select id="scriptSelect" class="clean-select">
             <option value="all">全部书体</option>
@@ -339,7 +342,7 @@
 
   <section id="view-masters" class="view">
     <div class="section-intro">
-      <h2>历代十九名家展馆</h2>
+      <h2>历代名家展馆</h2>
       <p>点击任意书法家，即可专门查看这位书家留存的碑帖真迹单字。</p>
     </div>
     <div id="mastersGrid" class="masters-grid"></div>
@@ -433,27 +436,40 @@
 <footer>兰亭书屋 · 开源真迹字库源自 Apache-2.0 开源项目 Chinese Calligraphy Dataset &amp; Calligraphy Community。</footer>
 
 <script>
-const MASTER_META = {
-  '王羲之集字聖教序行書': { master: '王羲之', work: '集字圣教序', style: '行书', dynasty: '东晋', desc: '书圣王羲之行书典范，平和自然、笔势流畅。' },
-  '顏真卿多寶塔碑楷書': { master: '颜真卿', work: '多宝塔碑', style: '楷书', dynasty: '唐', desc: '点画规整饱满，结构端庄雄厚，楷书入门佳本。' },
-  '柳公權楷書': { master: '柳公权', work: '柳体楷书', style: '楷书', dynasty: '唐', desc: '骨力遒劲，结体严紧，素有颜筋柳骨之誉。' },
-  '虞世南楷書': { master: '虞世南', work: '虞体楷书', style: '楷书', dynasty: '唐', desc: '外柔内刚，君子藏锋，温润典雅。' },
-  '智永楷書': { master: '智永', work: '真草千字文楷书', style: '楷书', dynasty: '隋', desc: '王羲之七世孙，笔法精熟圆润，承晋启唐。' },
-  '魏碑楷書': { master: '魏碑名刻', work: '魏碑楷书', style: '楷书', dynasty: '北魏', desc: '方笔峻利，气象开张，兼具金石之气。' },
-  '米芾行書': { master: '米芾', work: '米芾行书', style: '行书', dynasty: '北宋', desc: '八面出锋，痛快淋漓，刷字之妙独步宋代。' },
-  '張即之楷書': { master: '张即之', work: '张即之楷书', style: '楷书', dynasty: '南宋', desc: '用笔劲健，点画顿挫鲜明，清刚俊逸。' },
-  '趙孟頫三門記楷書': { master: '赵孟頫', work: '玄妙观重修三门记', style: '楷书', dynasty: '元', desc: '秀美遒丽，结体宽博流美，极富行意。' },
-  '王鐸行書': { master: '王铎', work: '王铎行书', style: '行书', dynasty: '明清', desc: '涨墨淋漓，跌宕奇崛，气势恢宏。' },
-  '傅山行書': { master: '傅山', work: '傅山行书', style: '行书', dynasty: '明清', desc: '宁拙毋巧，连绵豪迈，个性鲜明。' },
-  '鄭板橋行書': { master: '郑板桥', work: '板桥行书', style: '行书', dynasty: '清', desc: '六分半书，参合隶楷行草，疏朗雅趣。' },
-  '金農隸書': { master: '金农', work: '漆书隶书', style: '隶书', dynasty: '清', desc: '横粗竖细，如刷漆般古拙奇逸。' },
-  '伊秉綬隸書': { master: '伊秉绶', work: '伊体隶书', style: '隶书', dynasty: '清', desc: '方正大气，满格布白，庙堂气象。' },
-  '鄭石如隸書': { master: '邓石如', work: '隶书字库', style: '隶书', dynasty: '清', desc: '清代碑学宗师，笔力雄健舒展。' },
-  '何紹基隸書': { master: '何绍基', work: '何体隶书', style: '隶书', dynasty: '清', desc: '回腕执笔，苍茫古朴，拙中见巧。' },
-  '趙之謙楷書': { master: '赵之谦', work: '北碑楷书', style: '楷书', dynasty: '清', desc: '以北碑笔意入楷，丰茂华美。' },
-  '沈尹默楷書': { master: '沈尹默', work: '沈体楷书', style: '楷书', dynasty: '近现代', desc: '深得二王笔法精髓，清雅隽秀。' },
-  '王壯為行書': { master: '王壮为', work: '王壮为行书', style: '行书', dynasty: '近现代', desc: '书风俊朗挺拔，流畅自然。' }
-};
+const MASTER_RULES = [
+  { match: ['王羲之'], master: '王羲之', work: '集字圣教序', style: '行书', dynasty: '东晋', desc: '书圣王羲之行书典范，平和自然、笔势流畅。' },
+  { match: ['顏真卿', '颜真卿'], master: '颜真卿', work: '多宝塔碑', style: '楷书', dynasty: '唐', desc: '点画规整饱满，结构端庄雄厚，楷书入门佳本。' },
+  { match: ['柳公權', '柳公权'], master: '柳公权', work: '柳体楷书', style: '楷书', dynasty: '唐', desc: '骨力遒劲，结体严紧，素有颜筋柳骨之誉。' },
+  { match: ['虞世南'], master: '虞世南', work: '虞体楷书', style: '楷书', dynasty: '唐', desc: '外柔内刚，君子藏锋，温润典雅。' },
+  { match: ['智永'], master: '智永', work: '真草千字文楷书', style: '楷书', dynasty: '隋', desc: '王羲之七世孙，笔法精熟圆润，承晋启唐。' },
+  { match: ['魏碑'], master: '魏碑名刻', work: '魏碑楷书', style: '楷书', dynasty: '北魏', desc: '方笔峻利，气象开张，兼具金石之气。' },
+  { match: ['米芾'], master: '米芾', work: '米芾行书', style: '行书', dynasty: '北宋', desc: '八面出锋，痛快淋漓，刷字之妙独步宋代。' },
+  { match: ['張即之', '张即之'], master: '张即之', work: '张即之楷书', style: '楷书', dynasty: '南宋', desc: '用笔劲健，点画顿挫鲜明，清刚俊逸。' },
+  { match: ['趙孟頫', '赵孟頫', '赵孟俯'], master: '赵孟頫', work: '玄妙观重修三门记', style: '楷书', dynasty: '元', desc: '秀美遒丽，结体宽博流美，极富行意。' },
+  { match: ['王鐸', '王铎'], master: '王铎', work: '王铎行书', style: '行书', dynasty: '明清', desc: '涨墨淋漓，跌宕奇崛，气势恢宏。' },
+  { match: ['傅山'], master: '傅山', work: '傅山行书', style: '行书', dynasty: '明清', desc: '宁拙毋巧，连绵豪迈，个性鲜明。' },
+  { match: ['鄭板橋', '郑板桥'], master: '郑板桥', work: '板桥行书', style: '行书', dynasty: '清', desc: '六分半书，参合隶楷行草，疏朗雅趣。' },
+  { match: ['金農', '金农'], master: '金农', work: '漆书隶书', style: '隶书', dynasty: '清', desc: '横粗竖细，如刷漆般古拙奇逸。' },
+  { match: ['伊秉綬', '伊秉绶'], master: '伊秉绶', work: '伊体隶书', style: '隶书', dynasty: '清', desc: '方正大气，满格布白，庙堂气象。' },
+  { match: ['石如'], master: '邓石如', work: '隶书字库', style: '隶书', dynasty: '清', desc: '清代碑学宗师，笔力雄健舒展。' },
+  { match: ['何紹基', '何绍基'], master: '何绍基', work: '何体隶书', style: '隶书', dynasty: '清', desc: '回腕执笔，苍茫古朴，拙中见巧。' },
+  { match: ['趙之謙', '赵之谦'], master: '赵之谦', work: '北碑楷书', style: '楷书', dynasty: '清', desc: '以北碑笔意入楷，丰茂华美。' },
+  { match: ['沈尹默'], master: '沈尹默', work: '沈体楷书', style: '楷书', dynasty: '近现代', desc: '深得二王笔法精髓，清雅隽秀。' },
+  { match: ['王壯為', '王壮为'], master: '王壮为', work: '王壮为行书', style: '行书', dynasty: '近现代', desc: '书风俊朗挺拔，流畅自然。' }
+];
+
+function resolveMasterInfo(rawFolder) {
+  const s = String(rawFolder || '');
+  for (const r of MASTER_RULES) {
+    if (r.match.some(k => s.includes(k))) return r;
+  }
+  let style = '行书';
+  if (s.includes('楷')) style = '楷书';
+  else if (s.includes('隸') || s.includes('隶')) style = '隶书';
+  else if (s.includes('草')) style = '草书';
+  else if (s.includes('篆')) style = '篆书';
+  return { master: s || '历代名家', work: s || '碑帖真迹', style, dynasty: '历代', desc: '历代碑帖单字真迹。' };
+}
 
 const TRAD_TO_SIMP = {
   '書':'书','風':'风','壽':'寿','愛':'爱','國':'国','華':'华','龍':'龙','鳳':'凤',
@@ -473,7 +489,7 @@ function normChar(s) {
 
 let state = {
   charIndex: new Map(),
-  masterCharSets: new Map(),
+  masterInfoMap: new Map(), // master -> { info, chars: Set }
   totalCount: 0,
   favorites: [],
   notes: {},
@@ -515,34 +531,43 @@ function showToast(msg) {
 
 function isCJK(s) { return typeof s === 'string' && /^[\u3400-\u9FFF\uF900-\uFAFF]$/.test(s); }
 
-function registerGlyph(folder, ch, relPath) {
-  const meta = MASTER_META[folder] || { master: folder, work: folder, style: '行书', dynasty: '历代', desc: '' };
+function registerGlyph(rawFolder, ch, relPath) {
+  const info = resolveMasterInfo(rawFolder);
   const cleanRel = relPath.replace(/^\.?\//, '');
-  const encoded = './' + cleanRel.split('/').map(p => encodeURIComponent(p)).join('/');
+  const encoded = './' + cleanRel.split('/').filter(Boolean).map(p => encodeURIComponent(p)).join('/');
   const item = {
-    id: `${folder}|${ch}|${cleanRel}`,
+    id: `${info.master}|${ch}|${cleanRel}`,
     char: ch,
-    folder,
-    master: meta.master,
-    work: meta.work,
-    style: meta.style,
+    master: info.master,
+    work: info.work,
+    style: info.style,
     imgUrl: encoded
   };
   if (!state.charIndex.has(ch)) state.charIndex.set(ch, []);
   state.charIndex.get(ch).push(item);
-  if (!state.masterCharSets.has(folder)) state.masterCharSets.set(folder, new Set());
-  state.masterCharSets.get(folder).add(ch);
+
+  if (!state.masterInfoMap.has(info.master)) {
+    state.masterInfoMap.set(info.master, { info, chars: new Set() });
+  }
+  state.masterInfoMap.get(info.master).chars.add(ch);
   state.totalCount++;
 }
 
+function findMasterSegment(segs) {
+  for (const s of segs) {
+    if (MASTER_RULES.some(r => r.match.some(k => String(s).includes(k)))) return s;
+  }
+  return segs.find(s => typeof s === 'string' && s.length >= 2 && !/^(data|images|assets|files)$/i.test(s) && !/\.(gif|jpg|jpeg|png|webp)$/i.test(s)) || segs[0] || '';
+}
+
 function parseIndexJson(data) {
-  const known = new Set(Object.keys(MASTER_META));
   function walk(node, segs) {
-    if (!node) return;
+    if (node == null) return;
     if (typeof node === 'string') {
-      if (/\.(gif|jpg|jpeg|png|webp)$/i.test(node)) {
+      const isImg = /\.(gif|jpg|jpeg|png|webp)$/i.test(node);
+      if (isImg) {
         const parts = node.includes('/') ? node.split('/').filter(Boolean) : [...segs, node];
-        const folder = parts.find(p => known.has(p)) || parts[0];
+        const folder = findMasterSegment(parts);
         let ch = parts.find(p => isCJK(p));
         if (!ch) {
           const m = node.match(/[\u3400-\u9FFF]/);
@@ -552,11 +577,23 @@ function parseIndexJson(data) {
           const rel = node.includes('/') ? node : [...segs, node].join('/');
           registerGlyph(folder, ch, rel);
         }
+      } else if (segs.length >= 2 && isCJK(segs[segs.length - 1])) {
+        // Filename without extension inside folder/char/
+        const folder = findMasterSegment(segs);
+        const ch = segs[segs.length - 1];
+        registerGlyph(folder, ch, [...segs, node + '.gif'].join('/'));
       }
       return;
     }
-    if (Array.isArray(node)) { for (const x of node) walk(x, segs); return; }
-    if (typeof node === 'object') { for (const [k, v] of Object.entries(node)) walk(v, [...segs, k]); }
+    if (Array.isArray(node)) {
+      for (const x of node) walk(x, segs);
+      return;
+    }
+    if (typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) {
+        walk(v, [...segs, k]);
+      }
+    }
   }
   walk(data, []);
 }
@@ -564,22 +601,40 @@ function parseIndexJson(data) {
 async function initIndex() {
   const dot = document.getElementById('statusDot');
   const txt = document.getElementById('statusText');
+  let rawSample = '';
   try {
     const resp = await fetch('./index.json');
-    if (!resp.ok) throw new Error('index.json not found');
-    const data = await resp.json();
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const rawText = await resp.text();
+    rawSample = rawText.slice(0, 360);
+    const data = JSON.parse(rawText);
     parseIndexJson(data);
+
+    if (state.totalCount === 0) {
+      txt.textContent = '已读到 index.json，但未匹配到图片路径结构';
+      document.getElementById('specimenGallery').innerHTML = `<div class="empty-card" style="grid-column:1/-1;">
+        <p>已成功读取 <code>index.json</code>，但它的格式和我预想的略有不同。请点击下方按钮复制这一小段内容发给我，我 10 秒帮你对齐：</p>
+        <div class="diag-box" id="diagSample"></div>
+        <button class="btn btn-celadon btn-sm" id="copyDiagBtn" style="margin-top:12px;">一键复制诊断信息</button>
+      </div>`;
+      document.getElementById('diagSample').textContent = rawSample;
+      document.getElementById('copyDiagBtn').onclick = () => {
+        navigator.clipboard.writeText(rawSample).then(() => showToast('已复制，直接粘贴发给助手即可'));
+      };
+      return;
+    }
+
     dot.classList.add('ok');
-    txt.textContent = `已加载十九位名家真迹字库 · 共 ${state.charIndex.size.toLocaleString()} 个汉字、${state.totalCount.toLocaleString()} 张真实碑帖单字`;
+    txt.textContent = `已加载 ${state.masterInfoMap.size} 位名家真迹字库 · 共 ${state.charIndex.size.toLocaleString()} 个汉字、${state.totalCount.toLocaleString()} 张真实碑帖单字`;
     populateMasters();
     renderMasters();
     renderSearch();
-    const first = getMatches('王', '王羲之', 'all')[0] || getMatches('王', 'all', 'all')[0];
+    const first = getMatches('王', 'all', 'all')[0];
     if (first) state.activeItem = first;
   } catch (e) {
-    txt.textContent = '请将本文件命名为 index.html 并放到 calligraphy-community 仓库根目录后，开启 GitHub Pages 访问';
+    txt.textContent = '未找到同目录的 index.json（' + e.message + '）';
     document.getElementById('specimenGallery').innerHTML = `<div class="empty-card" style="grid-column:1/-1;">
-      当前位置未检测到同目录的 <code>index.json</code> 真迹字库索引。请把本文件放入你 Fork 后的 <strong>calligraphy-community</strong> 仓库根目录（命名为 <code>index.html</code>）并启用 GitHub Pages，打开网址即可直接浏览全部 19 位名家真迹单字。
+      未能读取到同目录下的 <code>index.json</code>（错误信息：${e.message}）。请确认你的仓库是 <strong>Fork 自 neil-zt/calligraphy-community</strong>，并且 <code>index.html</code> 和 <code>index.json</code> 在同一层根目录。
     </div>`;
   }
 }
@@ -611,9 +666,9 @@ function buildGridSVG(type) {
 
 function populateMasters() {
   const sel = document.getElementById('masterSelect');
-  const masters = Object.values(MASTER_META).map(m => m.master);
-  sel.innerHTML = `<option value="all">全部十九位名家</option>` + masters.map(m => `<option value="${m}">${m}</option>`).join('');
-  sel.value = '王羲之';
+  const masters = Array.from(state.masterInfoMap.keys());
+  sel.innerHTML = `<option value="all">全部 ${masters.length} 位名家</option>` + masters.map(m => `<option value="${m}">${m}</option>`).join('');
+  sel.value = 'all';
 }
 
 function getMatches(raw, master, script) {
@@ -678,7 +733,7 @@ function renderSearch() {
   if (!visible.length) {
     el.innerHTML = `<div class="empty-card" style="grid-column:1/-1;">
       <p style="margin-bottom:10px;">${master !== 'all' ? `${master} 字库中暂未收录「${ch}」字。` : `暂未找到「${ch}」字。`}</p>
-      ${master !== 'all' ? `<button class="btn btn-celadon btn-sm" id="allMasterBtn">查看其他名家的「${ch}」字</button>` : ''}
+      ${master !== 'all' ? `<button class="btn btn-celadon btn-sm" id="allMasterBtn">查看全部名家的「${ch}」字</button>` : ''}
     </div>`;
     const b = document.getElementById('allMasterBtn');
     if (b) b.onclick = () => { document.getElementById('masterSelect').value = 'all'; renderSearch(); };
@@ -707,17 +762,14 @@ function bindGallery(container, items) {
 
 function renderMasters() {
   const el = document.getElementById('mastersGrid');
-  el.innerHTML = Object.entries(MASTER_META).map(([folder, m]) => {
-    const set = state.masterCharSets.get(folder);
-    return `
-      <div class="master-card" data-master="${m.master}">
-        <div class="master-card-top"><h3>${m.master}</h3><span class="dynasty-tag">${m.dynasty} · ${m.style}</span></div>
-        <div style="font-size:0.9em;font-weight:600;">${m.work}</div>
-        <p>${m.desc}</p>
-        <div class="master-count">${set ? `收录 ${set.size.toLocaleString()} 个汉字真迹 →` : '点击进入 →'}</div>
-      </div>
-    `;
-  }).join('');
+  el.innerHTML = Array.from(state.masterInfoMap.values()).map(({ info, chars }) => `
+    <div class="master-card" data-master="${info.master}">
+      <div class="master-card-top"><h3>${info.master}</h3><span class="dynasty-tag">${info.dynasty} · ${info.style}</span></div>
+      <div style="font-size:0.9em;font-weight:600;">${info.work}</div>
+      <p>${info.desc}</p>
+      <div class="master-count">收录 ${chars.size.toLocaleString()} 个汉字真迹 →</div>
+    </div>
+  `).join('');
   el.querySelectorAll('.master-card').forEach(c => {
     c.onclick = () => {
       document.getElementById('masterSelect').value = c.dataset.master;
